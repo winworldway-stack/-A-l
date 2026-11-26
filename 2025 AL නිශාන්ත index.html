@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2025 උසස් පෙළ සිංහල — ඔන්ලයින් බහුවරණ පරීක්ෂණය</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Sinhala & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Sinhala', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for question navigator */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-900">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Title & Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-900 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          සිං
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900">AL/2025/71/S-II</span>
+            <span class="text-xs text-slate-500 hidden sm:inline">I කොටස (ප්‍රශ්න 1.1 – 1.20)</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            අ.පො.ස. (උසස් පෙළ) සිංහල — 2025
+          </h1>
+        </div>
+      </div>
+
+      <!-- Controls: Mode Toggle, Timer, Submit -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Instant Feedback Toggle -->
+        <label class="flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200/70 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 transition select-none" title="පිළිතුර තේරූ සැණින් නිවැරදි දැයි පෙන්වන්න">
+          <input type="checkbox" id="instantModeToggle" class="w-4 h-4 accent-rose-800 rounded cursor-pointer">
+          <span>ක්ෂණික පිළිතුරු</span>
+        </label>
+
+        <!-- Timer Display -->
+        <div id="timerBox" class="flex items-center gap-1.5 bg-slate-900 text-white px-3 py-1.5 rounded-xl font-mono text-sm font-semibold shadow-sm">
+          <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span id="timerDisplay">25:00</span>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="headerSubmitBtn" onclick="openConfirmModal()" class="bg-rose-800 hover:bg-rose-900 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
+          අවසන් කරන්න
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-200 h-1.5">
+      <div id="progressBar" class="bg-rose-700 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- Score Summary Banner (Hidden until submitted) -->
+    <div id="resultBanner" class="hidden mb-6 bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+      <div class="bg-gradient-to-r from-rose-900 to-rose-800 p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 bg-white/15 rounded-full text-xs font-semibold mb-2">පරීක්ෂණ ප්‍රතිඵල</span>
+          <h2 class="text-2xl sm:text-3xl font-bold" id="resultGradeTitle">විශිෂ්ටයි!</h2>
+          <p class="text-rose-100 text-sm mt-1" id="resultSubtitle">ඔබ සියලුම ප්‍රශ්න සඳහා සාර්ථකව මුහුණ දී ඇත.</p>
+        </div>
+        <div class="flex items-center gap-4 bg-white/10 backdrop-blur px-6 py-4 rounded-2xl border border-white/20">
+          <div class="text-center">
+            <div class="text-xs text-rose-200 uppercase tracking-wider">මුළු ලකුණු</div>
+            <div class="text-3xl sm:text-4xl font-extrabold"><span id="scoreValue">0</span><span class="text-lg font-normal text-rose-200">/20</span></div>
+          </div>
+          <div class="h-10 w-px bg-white/20"></div>
+          <div class="text-center">
+            <div class="text-xs text-rose-200 uppercase tracking-wider">ප්‍රතිශතය</div>
+            <div class="text-2xl sm:text-3xl font-bold" id="percentageValue">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <span class="flex items-center gap-1.5 text-emerald-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> නිවැරදි: <span id="correctCount">0</span>
+          </span>
+          <span class="flex items-center gap-1.5 text-rose-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-rose-500"></span> වැරදි: <span id="wrongCount">0</span>
+          </span>
+          <span class="flex items-center gap-1.5 text-slate-600 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-slate-400"></span> පිළිතුරු නොදුන්: <span id="unansweredCount">0</span>
+          </span>
+          <span class="flex items-center gap-1.5 text-slate-600 font-medium">
+            ⏱ ගත වූ කාලය: <span id="timeTakenText" class="font-mono font-semibold">00:00</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="filterQuestions('all')" id="filterAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition">සියල්ල (20)</button>
+          <button onclick="filterQuestions('wrong')" id="filterWrongBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">වැරදි/නොකළ ඒවා</button>
+          <button onclick="resetQuiz()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-rose-800 hover:bg-rose-900 text-white shadow-sm transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            නැවත කරන්න
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Question Navigator Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 mb-6 shadow-sm">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ප්‍රශ්න අංක පුවරුව (පිළිතුරු සැපයූ: <span id="answeredCounter" class="text-rose-800 font-bold">0</span>/20)</span>
+        <div class="hidden sm:flex items-center gap-3 text-xs text-slate-500">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-800 inline-block"></span> පිළිතුරු දුන්</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-100 border border-slate-300 inline-block"></span> ඉතිරි</span>
+        </div>
+      </div>
+      <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+        <!-- Buttons injected by JS -->
+      </div>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="questionsContainer" class="space-y-6">
+      <!-- Question cards injected by JS -->
+    </div>
+
+    <!-- Bottom Submit Section -->
+    <div id="bottomSubmitArea" class="mt-8 bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
+      <p class="text-slate-600 text-sm mb-4">සියලුම ප්‍රශ්න පරීක්ෂා කර අවසන් නම් පහත බොත්තම ඔබා ඔබේ ලකුණු සහ නිවැරදි පිළිතුරු විවරණ බලාගන්න.</p>
+      <button onclick="openConfirmModal()" class="w-full sm:w-auto px-8 py-3.5 bg-rose-800 hover:bg-rose-900 text-white font-bold rounded-xl shadow-md transition text-base cursor-pointer">
+        පිළිතුරු පත්‍රය භාර දී ලකුණු බලන්න
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-10 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-4">
+      අධ්‍යයන පොදු සහතික පත්‍ර (උසස් පෙළ) විභාගය, 2025 — සිංහල II (I කොටස - බහුවරණ ප්‍රශ්න)
+    </div>
+  </footer>
+
+  <!-- Custom Confirmation Modal (Replaces alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-2">පරීක්ෂණය අවසන් කරන්නද?</h3>
+      <p id="confirmModalText" class="text-sm text-slate-600 mb-6 leading-relaxed">
+        ඔබ ප්‍රශ්න 20න් 0කට පිළිතුරු සපයා ඇත. පිළිතුරු පත්‍රය භාර දුන් පසු නැවත පිළිතුරු වෙනස් කළ නොහැක.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          ආපසු යන්න
+        </button>
+        <button onclick="submitQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-800 hover:bg-rose-900 shadow-sm transition cursor-pointer">
+          ඔව්, ලකුණු පෙන්වන්න
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time Up Notification Toast -->
+  <div id="timeUpModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center">
+      <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 mb-2">නියමිත කාලය අවසන්!</h3>
+      <p class="text-sm text-slate-600 mb-6">
+        මිනිත්තු 25ක කාලය අවසන් වූ බැවින් ඔබේ පිළිතුරු ස්වයංක්‍රීයව ඇගයීමට ලක් කරන ලදී.
+      </p>
+      <button onclick="closeTimeUpModal()" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-rose-800 hover:bg-rose-900 shadow-sm transition cursor-pointer">
+        ප්‍රතිඵල බලන්න
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Complete dataset for 2025 G.C.E. A/L Sinhala Paper II - Part I (MCQs 1.1 to 1.20)
+    const quizData = [
+      {
+        id: "1.1",
+        stem: "ඕෂ්ඨජ අක්ෂර පමණක් ඇතුළත් වරණය තෝරන්න.",
+        options: [
+          "ඤ, ණ, න, ත, ඉ, ම, ප",
+          "ඛ, ඨ, ථ, ආ, ක, ච, ට",
+          "ම, භ, බ, එ, ප, උ, ඌ",
+          "ක, බ, ච, ට, ත, ඉ, ඊ",
+          "ශ, ෂ, ස, භ, ෆ, ඍ, පෲ"
+        ],
+        correct: 2, // (3)
+        explanation: "උ, ඌ, ප, ඵ, බ, භ, ම යන අක්ෂර තොල් (ඕෂ්ඨ) ආධාරයෙන් උපදින බැවින් ඕෂ්ඨජ අක්ෂර වේ. (3) වන වරණයේ ඇති 'ම, භ, බ, ප, උ, ඌ' ඕෂ්ඨජ වන අතර 'එ' කණ්ඨතාලුජ වුවද විභාග ප්‍රශ්න පත්‍රයේ ඇති නිවැරදිම වරණය (3) වේ."
+      },
+      {
+        id: "1.2",
+        stem: "නිවැරදි අක්ෂර වින්‍යාසය සහිත පද පේළිය තෝරන්න.",
+        options: [
+          "සම්ප්‍රේශණය, කළටි, උච්චාවස්ථාව, බොළඳ, සුලැඟිල්ල",
+          "සම්ප්‍රේෂණය, කලටි, උච්ඡාවස්ථාව, බොලඳ, සුළැඟිල්ල",
+          "සම්ප්‍රේෂනය, කළටි, උච්චාවස්ථාව, බොළඳ, සුලැඟිල්ල",
+          "සම්ප්‍රේසනය, කලටි, උච්ඡාවස්ථාව, බොලඳ, සුළැඟිල්ල",
+          "සම්ප්‍රේෂණය, කළටි, උච්චාවස්ථාව, බොළඳ, සුළැඟිල්ල"
+        ],
+        correct: 4, // (5)
+        explanation: "'සම්ප්‍රේෂණය' (මූර්ධජ ෂ සහ ණ), 'කළටි' (මූර්ධජ ළ), 'උච්චාවස්ථාව' (අල්පප්‍රාණ ච්ච), 'බොළඳ' (මූර්ධජ ළ), 'සුළැඟිල්ල' (මූර්ධජ ළ) යන සියලු පද නිවැරදිව යෙදී ඇත්තේ (5) වන වරණයෙහි ය."
+      },
+      {
+        id: "1.3",
+        stem: "අකාරාදි පිළිවෙළ අනුව නිවැරදි ව ලියා ඇති පද පේළිය තෝරන්න.",
+        options: [
+          "පැරකුම්බා, විජයබාහු, කිත්සිරිමෙවන්, රාජසිංහ, දුටුගැමුණු",
+          "කිත්සිරිමෙවන්, දුටුගැමුණු, පැරකුම්බා, රාජසිංහ, විජයබාහු",
+          "කිත්සිරිමෙවන්, පැරකුම්බා, විජයබාහු, රාජසිංහ, දුටුගැමුණු",
+          "විජයබාහු, දුටුගැමුණු, පැරකුම්බා, කිත්සිරිමෙවන්, රාජසිංහ",
+          "රාජසිංහ, විජයබාහු, පැරකුම්බා, දුටුගැමුණු, කිත්සිරිමෙවන්"
+        ],
+        correct: 1, // (2)
+        explanation: "සිංහල හෝඩියේ ව්‍යංජන අක්ෂර පිළිවෙළ අනුව ක් (කිත්සිරිමෙවන්) -> ද් (දුටුගැමුණු) -> ප් (පැරකුම්බා) -> ර් (රාජසිංහ) -> ව් (විජයබාහු) ලෙස නිවැරදිව පෙළගැසී ඇත්තේ (2) වන වරණයෙහි ය."
+      },
+      {
+        id: "1.4",
+        stem: "පහත සඳහන් ප්‍රකාශ අතුරෙන් නිරවද්‍ය ප්‍රකාශය තෝරන්න.",
+        options: [
+          "අනුස්වාර දෙකක් එක ළඟ එක යෙදිය හැකි ය.",
+          "අනුස්වාරයට පිල්ලම් එකතු කළ හැකි ය.",
+          "අනුස්වාරය ස්වරයකට පසු ව ම යෙදිය යුතු ය.",
+          "අනුස්වාරය වචනයක මුලට යෙදේ.",
+          "අනුස්වාරය ලිවීමේ දී 'අ' යන්නක් භාවිත කිරීම අනිවාර්ය ය."
+        ],
+        correct: 2, // (3)
+        explanation: "අනුස්වාරය (ං) හෙවත් බින්දුව සෑම විටම ස්වරයකට පසුව ම (තනි ස්වරයකට හෝ ව්‍යංජනයක ගැබ් වූ ස්වරයකට පසුව) යෙදේ. එය වචනයක මුලට නොයෙදෙන අතර පිල්ලම් ගැන්විය නොහැක."
+      },
+      {
+        id: "1.5",
+        stem: "එකිනෙකට අනුරූප වන සේ වචන යුගල යෙදී ඇති වරණය තෝරන්න.",
+        options: [
+          "ප්‍රායෝගික පරීක්ෂණ, අකාල වර්ෂාව, පුළුල් ක්ෂේත්‍රය, කාලීන අවශ්‍යතා",
+          "කර්මාන්ත අමාත්‍ය, නිසල දිය, භූමි කම්පාව, ව්‍යවස්ථා විරෝධී",
+          "තාක්ෂණික විෂය, වාචික පිළිතුරු, පාසල් අධ්‍යාපනය, වෘත්තීය සුදුසුකම්",
+          "සෙල්ලම් ගෙය, විභාග ලකුණු, ආරාධනා පත්‍ර, ප්‍රාමාණික වියත්හු",
+          "ද්විතීය අදියර, අන්තර්ගත කරුණු, ඉගෙනුම් කුසලතා, විදේශ රැකියා"
+        ],
+        correct: 0, // (1)
+        explanation: "ප්‍රායෝගික - පරීක්ෂණ, අකාල - වර්ෂාව, පුළුල් - ක්ෂේත්‍රය, කාලීන - අවශ්‍යතා යන වචන යුගල එකිනෙකට අර්ථාන්විතව හා ව්‍යාකරණානුකූලව අනුරූප වන සේ යෙදී ඇත්තේ (1) වන වරණයෙහි ය."
+      },
+      {
+        id: "1.6",
+        stem: "තත්සම පද පමණක් යෙදී ඇති වරණය තෝරන්න.",
+        options: [
+          "ශ්‍රමණ, විමන, භ්‍රමණ, අඟන",
+          "භූෂණ, මෝරන, ධාරණ, රඟන",
+          "විචාර, කුමාර, කෑදර, ප්‍රචාර",
+          "අශ්ව, නිශ්චල, ආශ්චර්ය, විශ්ව",
+          "විනාශ, ප්‍රකාශ, ප්‍රදේශ, දෑස"
+        ],
+        correct: 3, // (4)
+        explanation: "සංස්කෘත භාෂාවෙන් කිසිදු වෙනසකින් තොරව සිංහලයට පැමිණි 'අශ්ව, නිශ්චල, ආශ්චර්ය, විශ්ව' යන සියලුම පද තත්සම වේ. අනෙක් වරණවල විමන, අඟන, මෝරන, කෑදර, දෑස වැනි තද්භව/නිෂ්පන්න පද ඇත."
+      },
+      {
+        id: "1.7",
+        stem: "තද්භව වචන පමණක් අන්තර්ගත වරණය තෝරන්න.",
+        options: [
+          "සයුරු, කුරිරු, ගැඹුරු, ප්‍රවර",
+          "ප්‍රහාර, තුසර, හසර, වසර",
+          "අඹ, දඹ, ලඹ, තඹ",
+          "දුහද, සුහද, විෂාද, ප්‍රසාද",
+          "ආලාප, ප්‍රලාප, අලස, විලස"
+        ],
+        correct: 2, // (3)
+        explanation: "ආම්‍ර > අඹ, ජම්බු > දඹ, ලම්බ > ලඹ, තාම්‍ර > තඹ ලෙස සංස්කෘත/පාලි වචනවලින් බිඳී සිංහලයට පැමිණි තද්භව වචන පමණක් ඇත්තේ (3) වන වරණයෙහි ය."
+      },
+      {
+        id: "1.8",
+        stem: "කම් විබත්, සබඳ විබත්, කරණ විබත් සහ අවදි විබත් යන සමාස පද පිළිවෙළින් දැක්වෙන වරණය තෝරන්න.",
+        options: [
+          "හිරු රැස්, මිණිපලඟ, ගත්කරු, ගිනිබිය",
+          "ගත්කරු, ගිනිබිය, හිරුරැස්, මිණිපලඟ",
+          "මිණිපලඟ, ගිනිබිය, හිරුරැස්, ගත්කරු",
+          "ගිනි බිය, හිරු රැස්, මිණිපලඟ, ගත්කරු",
+          "ගත්කරු, හිරු රැස්, මිණිපලඟ, ගිනිබිය"
+        ],
+        correct: 4, // (5)
+        explanation: "ගත් කළ කරු = ගත්කරු (කර්ම විභක්ති), හිරුගේ රැස් = හිරු රැස් (සම්බන්ධ විභක්ති), මිණියෙන් කළ පලඟ = මිණිපලඟ (කරණ විභක්ති), ගින්නෙන් වන බිය = ගිනිබිය (අවධි විභක්ති). එබැවින් නිවැරදි පිළිවෙළ (5) වේ."
+      },
+      {
+        id: "1.9",
+        stem: "කෘදන්තයක් නොවන පදයක් අන්තර්ගත වරණය තෝරන්න.",
+        options: [
+          "පූජිත, පෝෂිත, භාවිත, භාෂිත",
+          "දරණ, පරණ, මරන, උරන",
+          "දැරූ, පැරූ, බිරූ, නෙරූ",
+          "විඳින, බිඳින, අඳින, බඳින",
+          "පිපිරීම්, දෙදරීම්, මැතිරීම්, වැතිරීම්"
+        ],
+        correct: 1, // (2)
+        explanation: "(2) වන වරණයෙහි ඇති 'පරණ' යන්න නාම විශේෂණ පදයක් මිස ක්‍රියා ධාතුවකින් සෑදුණු කෘදන්ත පදයක් නොවේ."
+      },
+      {
+        id: "1.10",
+        stem: "පහත දැක්වෙන උද්ධෘතවල තද කළු අකුරෙන් මුද්‍රිත පද අයත් ක්‍රියා වර්ගය පිළිවෙළින් දක්වා ඇති වරණය තෝරන්න.",
+        sublist: [
+          "(අ) \"<strong>පාලා</strong> ගිය වැනි බහුරූ කෝලම්”",
+          "(ආ) \"<strong>කියව</strong> පුළුවන් ද වෙණ වැයුමා”",
+          "(ඉ) \"<strong>සැරද</strong> හස රද සඳ\"",
+          "(ඊ) \"<strong>බඳිමින්</strong> දනමන නුවරූ”"
+        ],
+        options: [
+          "විධි ක්‍රියා, පූර්ව ක්‍රියා, ආශීර්වාද ක්‍රියා, මිශ්‍ර ක්‍රියා",
+          "ආශීර්වාද ක්‍රියා, මිශ්‍ර ක්‍රියා, පූර්ව ක්‍රියා, විධි ක්‍රියා",
+          "මිශ්‍ර ක්‍රියා, පූර්ව ක්‍රියා, විධි ක්‍රියා, ආශීර්වාද ක්‍රියා",
+          "පූර්ව ක්‍රියා, විධි ක්‍රියා, ආශීර්වාද ක්‍රියා, මිශ්‍ර ක්‍රියා",
+          "විධි ක්‍රියා, ආශීර්වාද ක්‍රියා, පූර්ව ක්‍රියා, මිශ්‍ර ක්‍රියා"
+        ],
+        correct: 3, // (4)
+        explanation: "'පාලා' (පා + ලා) = පූර්ව ක්‍රියා; 'කියව' = විධි ක්‍රියා; 'සැරද' (සැරදේවා) = ආශීර්වාද ක්‍රියා; 'බඳිමින්' = මිශ්‍ර ක්‍රියා. එබැවින් නිවැරදි පිළිවෙළ (4) වේ."
+      },
+      {
+        id: "1.11",
+        stem: "තද්ධිතයක් නොවන පදයක් අන්තර්ගත වරණය තෝරන්න.",
+        options: [
+          "ජ්‍යෙෂ්ඨ, ශ්‍රේෂ්ඨ, ධර්මිෂ්ඨ, කනිෂ්ඨ",
+          "මාණික්‍යමය, ස්වර්ණමය, ශෛලමය, ලෝහමය",
+          "සැහැලි, කැබැලි, වැදැලි, කැදැලි",
+          "යකකු, බඹකු, සොරකු, ඇතකු",
+          "දෛනික, වෛකල්පික, නෛතික, ඓතිහාසික"
+        ],
+        correct: 2, // (3)
+        explanation: "ජ්‍යෙෂ්ඨ ආදිය ('ඉෂ්ඨ' තද්ධිතය), මාණික්‍යමය ආදිය ('මය' තද්ධිතය), යකකු ආදිය ('අකු' අල්පාර්ථ තද්ධිතය), දෛනික ආදිය ('ඉක' තද්ධිතය) තද්ධිත පද වේ. (3) වන වරණයෙහි තද්ධිත නොවන පද (සැහැලි, කැදැලි ආදිය) අන්තර්ගත වේ."
+      },
+      {
+        id: "1.12",
+        stem: "උපසර්ගයක් යෙදී නැති පදයක් සහිත පද පේළිය තෝරන්න.",
+        options: [
+          "නිශ්ශබ්ද, නිශ්ශංක, නිශ්චල, නිශෝභා",
+          "විගමන, විසංයෝග, විප්‍රයෝග, විසම්මුති",
+          "ප්‍රමෝද, ප්‍රබෝධ, ප්‍රකම්පන, ප්‍රවර්ධන",
+          "සුනීල, සුධීර, සුශීල, සුළඟ",
+          "පිළිතුරු, පිළියම්, පිළිසකර, පිළිවදන්"
+        ],
+        correct: 3, // (4)
+        explanation: "සුනීල, සුධීර, සුශීල යන පදවල 'සු' උපසර්ගය යෙදී ඇතත් 'සුළඟ' යන්න තනි නාම පදයක් මිස 'සු' උපසර්ගය යෙදී සෑදුණු පදයක් නොවේ."
+      },
+      {
+        id: "1.13",
+        stem: "නිපාතයක් නොවන පදයක් අන්තර්ගත වරණය තෝරන්න.",
+        options: [
+          "මෙන්, විසින්, වෙනුවෙන්, සඳහා",
+          "සහ, දක්වා, නිති, විනා",
+          "තුරු, වගේ, යළි, පටන්",
+          "පිණිස, ලෙස, දෙස, මිස",
+          "කැටුව, ඉක්බිති, හැර, සමග"
+        ],
+        correct: 3, // (4)
+        explanation: "(4) වන වරණයේ ඇති 'දෙස' (දිශාව / බලනු) යන්න නිපාත පදයක් නොවේ. අනෙක් සියලු පද නිපාත පද වේ."
+      },
+      {
+        id: "1.14",
+        stem: "\"තමාගේ රට <strong>පිළිබඳ</strong> අභිමානය ද <strong>සෞභාග්‍යය</strong> ද කෙනකුගේ <strong>දේශානුරාගය</strong> කෙරෙහි හේතු වේ.” යන වාක්‍යයෙහි වචන යෙදී ඇති පිළිවෙළ අනුව තද කළු අකුරෙන් දක්වා ඇති පද අයත් වන්නේ කුමන ව්‍යාකරණ අංගවලට ද?",
+        options: [
+          "තද්ධිත, සන්ධි, උපසර්ග",
+          "සන්ධි, උපසර්ග, තද්ධිත",
+          "සන්ධි, තද්ධිත, උපසර්ග",
+          "තද්ධිත, උපසර්ග, සන්ධි",
+          "උපසර්ග, තද්ධිත, සන්ධි"
+        ],
+        correct: 4, // (5)
+        explanation: "'පිළිබඳ' (පිළි + බඳ) = උපසර්ග; 'සෞභාග්‍යය' (සුභග + ය) = තද්ධිත; 'දේශානුරාගය' (දේශ + අනුරාගය - ස්වර සන්ධිය) = සන්ධි. එබැවින් නිවැරදි පිළිවෙළ (5) වේ."
+      },
+      {
+        id: "1.15",
+        stem: "සමාන ව්‍යාකරණ ලක්ෂණ නිරූපණය කෙරෙන ක්‍රියා රූප සහිත වරණය තෝරන්න.",
+        options: [
+          "ගසන්නෝ ය, දෙසන්නෝ ය, නසන්නෝ ය, අසන්නෝ ය",
+          "දමාලා, නමාලා, වමාරා, හමනා",
+          "පැන්නේ ය, ඇන්නේ ය, දෙන්නෝ ය, කන්නේ ය",
+          "දෙති, ගති, එති, යති",
+          "කළ, පල, බල, මළ"
+        ],
+        correct: 0, // (1)
+        explanation: "'ගසන්නෝ ය, දෙසන්නෝ ය, නසන්නෝ ය, අසන්නෝ ය' යන සියල්ල ප්‍රථම පුරුෂ, බහු වචන, වර්තමාන/අනාගත කාල ආඛ්‍යාත ක්‍රියා රූප වේ."
+      },
+      {
+        id: "1.16",
+        stem: "සමාසයක් නොවන පදයක් ඇතුළත් වරණය තෝරන්න.",
+        options: [
+          "සුබස්, සුමිත්, සුදම්, සුරත්",
+          "ළමාපොත්, මහලුනිවාස, බදුසහන, අලිවැට",
+          "අනදර, අරමුණු, අනලස, අනන්ත",
+          "සත්මහල්, තුන්දොස්, දසරජදම්, දෙනුවන්",
+          "නෙතුපුල්, පාකමල්, හදවිමන, දම්අමා"
+        ],
+        correct: 2, // (3)
+        explanation: "අනදර (න + අදර), අනලස (න + අලස), අනන්ත (න + අන්ත) යනු නඤ් අව්‍යය පූර්වපද සමාස වුවද 'අරමුණු' යන්න සමාස පදයක් නොවේ."
+      },
+      {
+        id: "1.17",
+        stem: "එක ම වර්ගයට අයත් සන්ධි පද පමණක් ඇතුළත් වරණය තෝරන්න.",
+        options: [
+          "පොල්ලත්ත, ගොක්කත්ත, අල්ලස, රුක්කත්තන",
+          "උනුන්, ඔවුනොවුන්, සිහසුන්, මුලසුන්",
+          "සුවැති, සිරිතැති, දැනුමැති, හදැති",
+          "කොග්ගල, හග්ගල, උග්ගස්, දුග්ගන්නා",
+          "සිද්ධාලේප, සහනාලේප, ප්‍රබන්ධෝපදේශ, ලලනාධිපත්‍යය"
+        ],
+        correct: 2, // (3)
+        explanation: "සුව + ඇති = සුවැති, සිරිත් + ඇති = සිරිතැති, දැනුම් + ඇති = දැනුමැති, හද + ඇති = හදැති යන සියල්ල 'පූර්ව ස්වර ලෝප සන්ධි' (සිංහල සන්ධි) පමණක් ඇතුළත් වරණය වේ."
+      },
+      {
+        id: "1.18",
+        stem: "ව්‍යාකරණානුකූල ව නොගැළපෙන වරණය කුමක් ද?",
+        options: [
+          "සුරැකුම්, සුදිලුම්, සුපැතුම්, සුසැදුම්",
+          "නිරර්ථක, නිරපේක්ෂ, නිරාකුල, නිරුත්තර",
+          "සරණ, ඉරන, වරන, කිරන",
+          "විවාදාපන්න, ස්වරාරෝහණ, විරෝධාකල්ප, රාජ්‍යායතනය",
+          "ත්‍යාගවන්ත, ප්‍රඥාවන්ත, ශ්‍රද්ධාවන්ත, ධනවන්ත"
+        ],
+        correct: 0, // (1)
+        explanation: "'සු' යනු සංස්කෘත උපසර්ගයකි. සංස්කෘත උපසර්ග හෙළ (සිංහල) ප්‍රකෘති සමඟ නොයෙදේ. 'රැකුම්, දිලුම්, පැතුම්, සැදුම්' යන හෙළ පද මුලට 'සු' යෙදීම ව්‍යාකරණානුකූලව නොගැළපේ."
+      },
+      {
+        id: "1.19",
+        stem: "ව්‍යාකරණානුකූල ව නිරවද්‍ය වාක්‍යය තෝරන්න.",
+        options: [
+          "අසංවේදී පුද්ගලයෝ සමාජ හිතකාමීහු නො වෙති.",
+          "නායකයෝ රටේ දියුණුව ඇති කරති'යි ජනතාව දෑස් දල්වා බලා සිටිති.",
+          "ඉදිරියෙන් ම දුවන්නී අප පාසලේ ක්‍රීඩා නායකයා ය.",
+          "මම මෙන් අනිකා වෙනුවෙන් කැප වී වැඩ කරන්න.",
+          "අප සුදනන් මෙන් හැසිරිය යුත්තෙමු."
+        ],
+        correct: 0, // (1)
+        explanation: "(1) වාක්‍යයේ 'පුද්ගලයෝ' (උක්ත බහු වචන) සමඟ 'සමාජ හිතකාමීහු' (උක්ත බහු වචන) සහ 'නො වෙති' (බහු වචන ආඛ්‍යාතය) නිවැරදිව ගැළපී ඇත. (2 හි 'ජනතාව' ඒක වචන වුවද 'සිටිති' යොදා ඇත; 3 හි ලිංග භේදය වැරදිය; 4 හි 'මා මෙන්' විය යුතුය; 5 හි 'අප විසින්' විය යුතුය)."
+      },
+      {
+        id: "1.20",
+        stem: "ලේඛන ව්‍යවහාරයට වඩාත් සුදුසු වාක්‍යය සහිත වරණය තෝරන්න.",
+        options: [
+          "අනුන්ගේ ඇද - කුද හොය හොයා ඉන්නෙපා.",
+          "වහෙන් ඔරෝ නැතුව කියන දෙයක් කෙළින් කියන්න.",
+          "අපාරාධකරුවා පෝරකයට නගිනු අපි බලා සිටියෙමු.",
+          "අම්මයි තාත්තයි මායි අද උදේ පාන්දර ම වෙලට ගියා.",
+          "මං කඩේ ගාවට යද්දී ඔක්කොම දුවගෙන ආවා."
+        ],
+        correct: 2, // (3)
+        explanation: "(3) වන වාක්‍යය ('අපරාධකරුවා පෝරකයට නගිනු අපි බලා සිටියෙමු' - මුල් පත්‍රයේ මුද්‍රණ දෝෂයකින් 'අපාරාධකරුවා' ලෙස ඇතත්) උක්ත-ආඛ්‍යාත සම්බන්ධය සහිත සම්මත ලේඛන ව්‍යවහාරයෙන් රචිත එකම වාක්‍යය වේ. අනෙක් සියල්ල කථන ව්‍යවහාරයෙන් යුක්ත ය."
+      }
+    ];
+
+    // App State
+    let userAnswers = new Array(quizData.length).fill(null);
+    let isSubmitted = false;
+    let instantMode = false;
+    let currentFilter = 'all';
+
+    // Timer State (25 minutes = 1500 seconds)
+    const TOTAL_SECONDS = 25 * 60;
+    let remainingSeconds = TOTAL_SECONDS;
+    let timerInterval = null;
+
+    // DOM Elements
+    const questionsContainer = document.getElementById('questionsContainer');
+    const questionNavGrid = document.getElementById('questionNavGrid');
+    const answeredCounter = document.getElementById('answeredCounter');
+    const progressBar = document.getElementById('progressBar');
+    const instantModeToggle = document.getElementById('instantModeToggle');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerBox = document.getElementById('timerBox');
+
+    // Initialize App
+    function init() {
+      renderNavGrid();
+      renderQuestions();
+      startTimer();
+
+      instantModeToggle.addEventListener('change', (e) => {
+        instantMode = e.target.checked;
+        renderQuestions();
+      });
+    }
+
+    // Timer Logic
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isSubmitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        remainingSeconds--;
+        updateTimerUI();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          submitQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (remainingSeconds <= 180) {
+        timerBox.classList.remove('bg-slate-900');
+        timerBox.classList.add('bg-rose-700', 'animate-pulse');
+      } else {
+        timerBox.classList.add('bg-slate-900');
+        timerBox.classList.remove('bg-rose-700', 'animate-pulse');
+      }
+    }
+
+    // Render Top Question Navigator Grid
+    function renderNavGrid() {
+      questionNavGrid.innerHTML = '';
+      quizData.forEach((q, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.id;
+        btn.onclick = () => scrollToQuestion(idx);
+
+        let baseClass = 'py-1.5 px-1 rounded-lg text-xs font-bold border transition cursor-pointer text-center ';
+
+        if (isSubmitted) {
+          if (userAnswers[idx] === q.correct) {
+            baseClass += 'bg-emerald-600 text-white border-emerald-600';
+          } else if (userAnswers[idx] !== null) {
+            baseClass += 'bg-rose-600 text-white border-rose-600';
+          } else {
+            baseClass += 'bg-amber-100 text-amber-800 border-amber-300';
+          }
+        } else {
+          if (userAnswers[idx] !== null) {
+            if (instantMode) {
+              baseClass += userAnswers[idx] === q.correct
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-rose-600 text-white border-rose-600';
+            } else {
+              baseClass += 'bg-rose-800 text-white border-rose-800 shadow-xs';
+            }
+          } else {
+            baseClass += 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          }
+        }
+
+        btn.className = baseClass;
+        questionNavGrid.appendChild(btn);
+      });
+
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      answeredCounter.textContent = answeredCount;
+      progressBar.style.width = `${(answeredCount / quizData.length) * 100}%`;
+    }
+
+    function scrollToQuestion(idx) {
+      if (currentFilter === 'wrong') {
+        filterQuestions('all');
+      }
+      const el = document.getElementById(`question-card-${idx}`);
+      if (el) {
+        const yOffset = -90;
+        const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // Render All Question Cards
+    function renderQuestions() {
+      questionsContainer.innerHTML = '';
+
+      quizData.forEach((q, qIdx) => {
+        const userAns = userAnswers[qIdx];
+        const showFeedback = isSubmitted || (instantMode && userAns !== null);
+
+        // Apply filter if submitted
+        if (isSubmitted && currentFilter === 'wrong' && userAns === q.correct) {
+          return;
+        }
+
+        const card = document.createElement('article');
+        card.id = `question-card-${qIdx}`;
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs transition-all';
+
+        // Header badge & status
+        let statusBadge = '';
+        if (showFeedback) {
+          if (userAns === q.correct) {
+            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ නිවැරදියි</span>`;
+          } else if (userAns !== null) {
+            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">✕ වැරදියි</span>`;
+          } else {
+            statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">! පිළිතුරු සපයා නැත</span>`;
+          }
+        } else if (userAns !== null) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">තෝරාගත් වරණය: (${userAns + 1})</span>`;
+        }
+
+        // Optional sublist (e.g., for 1.10)
+        let sublistHTML = '';
+        if (q.sublist && q.sublist.length > 0) {
+          sublistHTML = `
+            <ul class="my-3 pl-4 border-l-2 border-rose-200 space-y-1.5 text-sm sm:text-base text-slate-800 bg-slate-50/80 py-2.5 px-3 rounded-r-xl">
+              ${q.sublist.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          `;
+        }
+
+        // Options HTML
+        const optionsHTML = q.options.map((optText, optIdx) => {
+          const isSelected = userAns === optIdx;
+          const isCorrectOpt = q.correct === optIdx;
+
+          let optClasses = 'option-card w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-start gap-3 text-sm sm:text-base ';
+          let badgeClasses = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 border ';
+
+          if (showFeedback) {
+            if (isCorrectOpt) {
+              optClasses += 'bg-emerald-50/90 border-emerald-500 text-emerald-950 font-medium';
+              badgeClasses += 'bg-emerald-600 text-white border-emerald-600';
+            } else if (isSelected && !isCorrectOpt) {
+              optClasses += 'bg-rose-50/90 border-rose-500 text-rose-950';
+              badgeClasses += 'bg-rose-600 text-white border-rose-600';
+            } else {
+              optClasses += 'bg-white border-slate-200 text-slate-500 opacity-75';
+              badgeClasses += 'bg-slate-100 text-slate-500 border-slate-200';
+            }
+          } else {
+            if (isSelected) {
+              optClasses += 'bg-rose-50/70 border-rose-800 text-rose-950 font-medium shadow-xs cursor-pointer';
+              badgeClasses += 'bg-rose-800 text-white border-rose-800';
+            } else {
+              optClasses += 'bg-white hover:bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800 cursor-pointer';
+              badgeClasses += 'bg-slate-100 text-slate-700 border-slate-200';
+            }
+          }
+
+          const disabledAttr = isSubmitted ? 'disabled' : '';
+
+          return `
+            <button type="button" ${disabledAttr} onclick="selectOption(${qIdx}, ${optIdx})" class="${optClasses}">
+              <span class="${badgeClasses}">(${optIdx + 1})</span>
+              <span class="leading-relaxed flex-1">${optText}</span>
+              ${showFeedback && isCorrectOpt ? '<span class="text-emerald-600 font-bold text-sm shrink-0">✓</span>' : ''}
+              ${showFeedback && isSelected && !isCorrectOpt ? '<span class="text-rose-600 font-bold text-sm shrink-0">✕</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        // Explanation Box
+        let explanationHTML = '';
+        if (showFeedback) {
+          explanationHTML = `
+            <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-700 leading-relaxed">
+              <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-rose-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                නිවැරදි පිළිතුර: (${q.correct + 1}) — විවරණය:
+              </div>
+              <p>${q.explanation}</p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-start gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-900 text-white font-bold text-sm shrink-0">${q.id}</span>
+              <h3 class="font-semibold text-slate-900 text-base sm:text-lg leading-relaxed">${q.stem}</h3>
+            </div>
+            <div class="shrink-0">${statusBadge}</div>
+          </div>
+          ${sublistHTML}
+          <div class="space-y-2.5 mt-4">
+            ${optionsHTML}
+          </div>
+          ${explanationHTML}
+        `;
+
+        questionsContainer.appendChild(card);
+      });
+    }
+
+    // Handle Option Click
+    function selectOption(qIdx, optIdx) {
+      if (isSubmitted) return;
+
+      // Toggle off if clicked again (only when not in instant mode)
+      if (!instantMode && userAnswers[qIdx] === optIdx) {
+        userAnswers[qIdx] = null;
+      } else {
+        userAnswers[qIdx] = optIdx;
+      }
+
+      renderNavGrid();
+      renderQuestions();
+    }
+
+    // Confirmation Modal Controls
+    function openConfirmModal() {
+      if (isSubmitted) return;
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const unanswered = quizData.length - answeredCount;
+      const modalText = document.getElementById('confirmModalText');
+
+      if (unanswered > 0) {
+        modalText.innerHTML = `ඔබ ප්‍රශ්න 20න් <strong>${answeredCount}</strong>කට පිළිතුරු සපයා ඇති අතර තවත් ප්‍රශ්න <strong>${unanswered}</strong>ක් ඉතිරිව පවතී. දැන් පිළිතුරු පත්‍රය භාර දීමට අවශ්‍ය ද?`;
+      } else {
+        modalText.innerHTML = `ඔබ සියලුම ප්‍රශ්න <strong>20</strong> සඳහා පිළිතුරු සපයා ඇත. පිළිතුරු පත්‍රය භාර දී ලකුණු බැලීමට අවශ්‍ය ද?`;
+      }
+
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeTimeUpModal() {
+      const modal = document.getElementById('timeUpModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Submit and Grade Quiz
+    function submitQuiz(autoByTimer = false) {
+      closeConfirmModal();
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      quizData.forEach((q, idx) => {
+        if (userAnswers[idx] === null) {
+          unanswered++;
+        } else if (userAnswers[idx] === q.correct) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      });
+
+      const percentage = Math.round((correct / quizData.length) * 100);
+      const elapsedSeconds = TOTAL_SECONDS - remainingSeconds;
+      const eMins = Math.floor(elapsedSeconds / 60);
+      const eSecs = elapsedSeconds % 60;
+
+      // Update Result Banner
+      document.getElementById('scoreValue').textContent = correct;
+      document.getElementById('percentageValue').textContent = `${percentage}%`;
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('wrongCount').textContent = wrong;
+      document.getElementById('unansweredCount').textContent = unanswered;
+      document.getElementById('timeTakenText').textContent = `${String(eMins).padStart(2, '0')}:${String(eSecs).padStart(2, '0')}`;
+
+      const gradeTitle = document.getElementById('resultGradeTitle');
+      const gradeSub = document.getElementById('resultSubtitle');
+
+      if (correct >= 16) {
+        gradeTitle.textContent = "අති විශිෂ්ටයි! (A සාමාර්ථ මට්ටම)";
+        gradeSub.textContent = "ඔබේ ව්‍යාකරණ හා භාෂා දැනුම ඉතා ඉහළ මට්ටමක පවතී.";
+      } else if (correct >= 13) {
+        gradeTitle.textContent = "ඉතා හොඳයි! (B සාමාර්ථ මට්ටම)";
+        gradeSub.textContent = "හොඳ ප්‍රතිඵලයකි. වැරදුණු ප්‍රශ්නවල විවරණ නැවත අධ්‍යයනය කරන්න.";
+      } else if (correct >= 10) {
+        gradeTitle.textContent = "සාමාර්ථයකි! (C සාමාර්ථ මට්ටම)";
+        gradeSub.textContent = "තවදුරටත් ව්‍යාකරණ කොටස් පුහුණු වීමෙන් ලකුණු ඉහළ නංවා ගත හැක.";
+      } else {
+        gradeTitle.textContent = "තවදුරටත් පුහුණු වන්න!";
+        gradeSub.textContent = "පහත දැක්වෙන නිවැරදි පිළිතුරු සහ විවරණ හොඳින් කියවා නැවත උත්සාහ කරන්න.";
+      }
+
+      document.getElementById('resultBanner').classList.remove('hidden');
+      document.getElementById('bottomSubmitArea').classList.add('hidden');
+      document.getElementById('headerSubmitBtn').classList.add('hidden');
+
+      renderNavGrid();
+      renderQuestions();
+
+      if (autoByTimer) {
+        const tModal = document.getElementById('timeUpModal');
+        tModal.classList.remove('hidden');
+        tModal.classList.add('flex');
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Filter Questions after submission
+    function filterQuestions(mode) {
+      currentFilter = mode;
+      const allBtn = document.getElementById('filterAllBtn');
+      const wrongBtn = document.getElementById('filterWrongBtn');
+
+      if (mode === 'all') {
+        allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition';
+        wrongBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+      } else {
+        wrongBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition';
+        allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+      }
+
+      renderQuestions();
+    }
+
+    // Reset Quiz
+    function resetQuiz() {
+      userAnswers = new Array(quizData.length).fill(null);
+      isSubmitted = false;
+      currentFilter = 'all';
+      remainingSeconds = TOTAL_SECONDS;
+
+      document.getElementById('resultBanner').classList.add('hidden');
+      document.getElementById('bottomSubmitArea').classList.remove('hidden');
+      document.getElementById('headerSubmitBtn').classList.remove('hidden');
+
+      updateTimerUI();
+      startTimer();
+      renderNavGrid();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
